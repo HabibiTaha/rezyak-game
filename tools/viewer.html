@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Rezyak UML Viewer</title>
+<style>
+body { font-family: system-ui, Segoe UI, Roboto, Arial, sans-serif; padding: 16px; }
+.card { margin: 12px 0; padding: 12px; border: 1px solid #ddd; border-radius: 10px; }
+</style>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, securityLevel: 'loose' });
+</script>
+</head>
+<body>
+<h1>Rezyak UML Viewer</h1>
+<p>Open with internet connectivity, then right-click diagrams → “Save image as…” to export PNG.</p>
+
+<div class="card">
+<h2>Design A — Inheritance & Polymorphism (FINAL)</h2>
+<div class="mermaid">
+classDiagram
+  direction LR
+
+  class Spinner {
+    <<abstract>>
+    +int spin()
+    --
+    #vector<int> values_
+    #vector<double> weights_
+    #mt19937 rng_
+  }
+
+  class LowBiasSpinner {
+    +LowBiasSpinner(SpinnerRange)
+    +int spin()
+  }
+  class FairSpinner {
+    +FairSpinner(SpinnerRange)
+    +int spin()
+  }
+  class HighBiasSpinner {
+    +HighBiasSpinner(SpinnerRange)
+    +int spin()
+  }
+
+  class SpinnerFactory {
+    +static unique_ptr<Spinner> make(Stake, SpinnerRange)
+  }
+
+  class PayoutTable {
+    +int percent(int total)
+  }
+
+  class Player {
+    -int bank_
+    -int total_
+    +int bank()
+    +int total()
+    +void set_bank(int)
+    +void add(int)
+    +void reset_total()
+    +void win_or_loss(int)
+  }
+
+  class Game {
+    -PayoutTable table_
+    -Player player_
+    +void run()
+  }
+
+  class SpinnerRange {
+    <<enumeration>>
+    A_2_5
+    B_0_7
+  }
+  class Stake {
+    <<enumeration>>
+    Low=5
+    Normal=25
+    High=50
+  }
+
+  Spinner <|-- LowBiasSpinner
+  Spinner <|-- FairSpinner
+  Spinner <|-- HighBiasSpinner
+
+  Game *-- Player : has
+  Game *-- PayoutTable : uses
+  Game ..> SpinnerFactory : creates
+  SpinnerFactory ..> Spinner : returns
+  LowBiasSpinner ..> SpinnerRange
+  FairSpinner ..> SpinnerRange
+  HighBiasSpinner ..> SpinnerRange
+  SpinnerFactory ..> Stake
+  SpinnerFactory ..> SpinnerRange
+</div>
+</div>
+
+<div class="card">
+<h2>Design B — Strategy/Composition</h2>
+<div class="mermaid">
+classDiagram
+  direction LR
+
+  class DistributionStrategy {
+    <<interface>>
+    +vector<double> weightsFor(SpinnerRange)
+  }
+  class LowBias implements DistributionStrategy
+  class FairBias implements DistributionStrategy
+  class HighBias implements DistributionStrategy
+
+  class Spinner {
+    +Spinner(SpinnerRange, shared_ptr<DistributionStrategy>)
+    +int spin()
+    --
+    -vector<int> values_
+    -vector<double> weights_
+    -mt19937 rng_
+  }
+
+  class SpinnerRange {
+    <<enumeration>>
+    A_2_5
+    B_0_7
+  }
+  class Stake {
+    <<enumeration>>
+    Low=5
+    Normal=25
+    High=50
+  }
+  class SpinnerFactory {
+    +static Spinner make(Stake, SpinnerRange)
+  }
+  class PayoutTable { +int percent(int) }
+  class Player { -bank_:int; -total_:int; +bank(); +total(); +set_bank(int); +add(int); +reset_total(); +win_or_loss(int) }
+  class Game { -PayoutTable; -Player; +run() }
+
+  DistributionStrategy <|.. LowBias
+  DistributionStrategy <|.. FairBias
+  DistributionStrategy <|.. HighBias
+  Spinner o--> DistributionStrategy : has-a
+  Game *-- Player
+  Game *-- PayoutTable
+  Game ..> SpinnerFactory
+</div>
+</div>
+</body>
+</html>

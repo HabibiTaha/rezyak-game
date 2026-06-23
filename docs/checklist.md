@@ -1,0 +1,1 @@
+- [ ] Inheritance selected as final; PNG exported.

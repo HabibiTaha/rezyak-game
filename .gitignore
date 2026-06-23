@@ -1,0 +1,28 @@
+# Compiled binaries and executables
+bin/
+*.exe
+
+# Object files
+*.o
+
+# Libraries and archives
+*.lib
+*.a
+*.la
+*.lo
+
+# Environment variables and API keys
+.env
+.env.local
+.env.*
+
+# Assignment documents / PDFs / Word files
+*.pdf
+*.docx
+*.doc
+
+# IDE and System files
+.vscode/
+.idea/
+.DS_Store
+*.log
